@@ -13,6 +13,11 @@ class TestPostprocessor:
         """Create postprocessor without ML model."""
         return Postprocessor(use_punctuation_model=False)
 
+    def test_timestamp_rounding(self, postprocessor):
+        assert postprocessor._format_timestamp_srt(1.001) == "00:00:01,001"
+        assert postprocessor._format_timestamp_vtt(59.9998) == "00:01:00.000"
+        assert postprocessor._format_timestamp_srt(3599.9999) == "01:00:00,000"
+
     def test_capitalize_sentences(self, postprocessor):
         """Test sentence capitalization."""
         text = "hello world. this is a test. how are you?"

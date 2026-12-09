@@ -1,6 +1,12 @@
 # Speech-to-Text Pipeline
 
-Производственная микросервисная платформа для транскрибации аудио с диаризацией спикеров на базе Faster-Whisper и pyannote.audio.
+Сервис превращает запись разговора в текст и субтитры. Распознавание выполняет фоновый обработчик. Для встреч можно включить разделение реплик по говорящим.
+
+![Условный пример диалога с разметкой времени](docs/overview.svg)
+
+[Фоновая обработка](services/worker/tasks.py) · [Форматирование](services/transcriber/postprocessor.py) · [Тесты](tests/unit/test_postprocessor.py)
+
+Для проверки экспорта не нужны аудиозапись и веса Whisper. Установите pytest и prometheus-client, добавьте папку `services` в `PYTHONPATH` и запустите `python -m pytest tests/unit/test_postprocessor.py -o addopts=`. Например, 59,9998 секунды округляются до `00:01:00,000` в SRT и `00:01:00.000` в WebVTT. Эти тесты проверяют формат, качество распознавания нужно измерять на расшифрованных вручную записях.
 
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688)
@@ -79,8 +85,8 @@
 ### 1. Клонирование и настройка
 
 ```bash
-git clone https://github.com/Morty00933/speech-to-text-pipeline.git
-cd speech-to-text-pipeline
+git clone https://github.com/Morty00933/speech-to-text.git
+cd speech-to-text
 cp .env.example .env
 ```
 
@@ -348,7 +354,7 @@ GPU-воркер использует тип вычислений `float16` и �
 ## Структура проекта
 
 ```
-speech-to-text-pipeline/
+speech-to-text/
 ├── services/
 │   ├── api/                    # FastAPI REST API
 │   │   ├── app.py              # Точка входа, middleware

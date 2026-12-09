@@ -116,7 +116,7 @@ class Postprocessor:
         result = []
 
         for i, part in enumerate(sentences):
-            if i > 0 and sentences[i - 1] and sentences[i - 1].strip()[-1] in '.!?':
+            if i % 2 == 0:
                 # This is the start of a new sentence
                 part = part.strip()
                 if part:
@@ -297,16 +297,10 @@ class Postprocessor:
 
     def _format_timestamp_srt(self, seconds: float) -> str:
         """Format timestamp for SRT format (HH:MM:SS,mmm)."""
-        hours = int(seconds // 3600)
-        minutes = int((seconds % 3600) // 60)
-        secs = int(seconds % 60)
-        millis = int((seconds % 1) * 1000)
+        whole, millis = divmod(round(seconds * 1000), 1000)
+        minutes, secs = divmod(whole, 60)
+        hours, minutes = divmod(minutes, 60)
         return f"{hours:02d}:{minutes:02d}:{secs:02d},{millis:03d}"
 
     def _format_timestamp_vtt(self, seconds: float) -> str:
-        """Format timestamp for VTT format (HH:MM:SS.mmm)."""
-        hours = int(seconds // 3600)
-        minutes = int((seconds % 3600) // 60)
-        secs = int(seconds % 60)
-        millis = int((seconds % 1) * 1000)
-        return f"{hours:02d}:{minutes:02d}:{secs:02d}.{millis:03d}"
+        return self._format_timestamp_srt(seconds).replace(",", ".")
