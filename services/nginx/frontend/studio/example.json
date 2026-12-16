@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "language": "en",
+    "duration": 30.58780045351474
+  },
+  "segments": [
+    {
+      "start": 0.0,
+      "end": 7.038,
+      "text": "The first shipment leaves on Monday. We need six batches of bread and two batches of rolls."
+    },
+    {
+      "start": 7.038,
+      "end": 13.072,
+      "text": "The oven is booked for maintenance on Tuesday. One batch of rolls will be late."
+    },
+    {
+      "start": 13.072,
+      "end": 17.756,
+      "text": "Can we move maintenance to Wednesday and keep the priority orders?"
+    },
+    {
+      "start": 17.756,
+      "end": 25.849,
+      "text": "Yes. Both batches of rolls will be ready on Friday. One batch of bread will move to Monday."
+    },
+    {
+      "start": 25.849,
+      "end": 30.588,
+      "text": "Please update the schedule and send the new delivery dates before noon."
+    }
+  ],
+  "text": "The first shipment leaves on Monday. We need six batches of bread and two batches of rolls. The oven is booked for maintenance on Tuesday. One batch of rolls will be late. Can we move maintenance to Wednesday and keep the priority orders? Yes. Both batches of rolls will be ready on Friday. One batch of bread will move to Monday. Please update the schedule and send the new delivery dates before noon."
+}

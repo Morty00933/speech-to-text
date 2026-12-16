@@ -33,7 +33,12 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
 .brand{font-size:1.15rem;font-weight:700;background:var(--grad);
   -webkit-background-clip:text;-webkit-text-fill-color:transparent;
   background-clip:text;white-space:nowrap;letter-spacing:-.3px}
-.nav-links{display:flex;gap:.2rem;flex:1}
+.nav-links{display:flex;gap:.2rem;flex:1;min-width:0;overflow-x:auto}
+.nav-links a{text-decoration:none}
+@media(max-width:850px){
+  .navbar{height:auto;flex-wrap:wrap;gap:.5rem;padding:.65rem 1rem;justify-content:space-between}
+  .nav-links{order:3;flex:1 0 100%;max-width:100%}
+}
 .nav-btn{background:transparent;border:none;color:var(--muted);padding:.42rem .85rem;
   border-radius:7px;cursor:pointer;font-size:.86rem;transition:all .18s;font-weight:500}
 .nav-btn:hover{background:var(--surface);color:var(--text)}
@@ -279,6 +284,7 @@ textarea{min-height:125px;resize:vertical}
 <header class="navbar">
   <div class="brand">Speech-to-Text</div>
   <nav class="nav-links">
+    <a class="nav-btn" href="/studio/">Studio</a>
     <button class="nav-btn active" data-page="transcribe" onclick="navigate('transcribe')">Transcribe</button>
     <button class="nav-btn" data-page="history"    onclick="navigate('history')">History</button>
     <button class="nav-btn" data-page="dashboard"  onclick="navigate('dashboard')">Dashboard</button>
@@ -1420,6 +1426,7 @@ function launchBalloons() {
 checkHealth();
 loadModelPicker();
 setInterval(checkHealth, 30000);
+if (location.hash === '#history') navigate('history');
 </script>
 </body>
 </html>

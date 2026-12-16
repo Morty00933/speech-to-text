@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru" data-local="yes">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Студия расшифровки · Speech to Text</title>
+  <link rel="stylesheet" href="studio.css">
+  <script src="/config.js"></script>
+</head>
+<body>
+<header>
+  <strong><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M3 13v6M9 8v16M15 3v26M21 10v12M27 13v6"/></svg>Speech to Text</strong>
+  <div class="actions"><a href="/#history" id="history" hidden>История заданий</a><a href="https://github.com/Morty00933/speech-to-text">Код и запуск ↗</a></div>
+</header>
+<main>
+  <div class="row"><h1>Студия расшифровки</h1><button id="sample">Открыть пример</button></div>
+  <p id="mode" class="intro"></p>
+  <form class="panel" id="upload">
+    <div class="row">
+      <label id="drop">Аудиофайл
+        <input type="file" id="file" accept=".wav,.mp3,.ogg,.flac,.m4a,.webm,.opus">
+      </label>
+      <label id="importer">Расшифровка JSON
+        <input type="file" id="json" accept=".json,application/json">
+      </label>
+      <div id="options" class="actions" hidden>
+        <label>Whisper
+          <select name="model_size"><option>tiny</option><option>base</option><option>small</option><option>medium</option><option>large-v3</option></select>
+        </label>
+        <label>Язык
+          <select name="language"><option value="">Авто</option><option value="ru">Русский</option><option value="en">English</option></select>
+        </label>
+        <label><input name="diarization" type="checkbox"> Разделить голоса</label>
+        <button type="submit" class="primary" id="submit" disabled>Распознать</button>
+      </div>
+    </div>
+    <div class="row" id="statusLine">
+      <small id="status" role="status">Загрузка примера…</small>
+      <div class="actions"><button type="button" id="retry" hidden>Обновить статус</button><button type="button" id="cancel" hidden>Отменить задание</button></div>
+    </div>
+  </form>
+  <div id="error" role="alert" hidden></div>
+  <div class="grid">
+    <section class="panel">
+      <div class="row"><h2 id="name">Аудиозапись</h2><small id="time">00:00</small></div>
+      <div id="rail" hidden aria-label="Сегменты записи"></div>
+      <audio id="audio" preload="metadata" controls></audio>
+      <div class="row"><h2>Расшифровка</h2><input id="query" type="search" placeholder="Поиск по тексту" aria-label="Поиск по тексту"></div>
+      <div id="segments"></div>
+    </section>
+    <aside class="panel">
+      <div class="row"><h2>Анализ записи</h2><small class="accent" id="language"></small></div>
+      <div class="stats">
+        <div><small>Длина</small><strong id="duration">—</strong></div>
+        <div><small>Слов</small><strong id="words">—</strong></div>
+        <div><small>Слов/мин</small><strong id="speed">—</strong></div>
+      </div>
+      <div id="speakers"></div>
+      <h3>Частые слова</h3>
+      <p>Выбери слово, чтобы найти реплики.</p>
+      <div id="topics"></div>
+      <h3>Скачать расшифровку</h3>
+      <div class="actions">
+        <button id="txt" disabled>Текст</button>
+        <button id="srt" disabled>SRT</button>
+        <button id="save" disabled>JSON</button>
+      </div>
+      <details>
+        <summary>Как устроен анализ</summary>
+        <p>Скорость — число слов, делённое на длительность всей записи в минутах с паузами. В списке частых слов учитываются слова от трёх букв без распространённых служебных слов.</p>
+        <p>Цветные полосы соответствуют интервалам расшифровки. При наличии меток говорящих показана сумма длительностей их реплик, включая возможные пересечения.</p>
+      </details>
+    </aside>
+  </div>
+</main>
+<script src="analysis.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
