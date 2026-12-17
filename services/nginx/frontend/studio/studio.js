@@ -2,6 +2,8 @@
   const $ = id => document.getElementById(id);
   const local = document.documentElement.dataset.local === "yes";
   const audio = $("audio"), form = $("upload"), options = form.elements;
+  const supported = window.isSecureContext && window.Worker && window.OfflineAudioContext && window.WebAssembly;
+  let worker, deadline;
   let source, result, raw, timer, job, busy = false, demo = true, epoch = 0;
   let current = null, playhead, rows = [], bars = [];
 
@@ -20,6 +22,9 @@
     $("submit").disabled = value || !!job || !$("file").files.length;
     $("cancel").hidden = !value || !job;
     $("retry").hidden = value || !job;
+    $("lang").disabled = value || !supported;
+    $("recognize").disabled = value || !supported || !$("file").files.length;
+    $("stop").hidden = !value || local;
   }
   function clearResult() {
     result = raw = null;
@@ -174,7 +179,7 @@
     changeAudio(URL.createObjectURL(file),file.name);
     lock(false);
     $("status").textContent = local ? "Запись готова к отправке на локальный сервер." :
-      "Файл доступен для прослушивания. Для анализа добавь соответствующий JSON.";
+      "Запись готова. Запусти распознавание или импортируй готовый JSON.";
   };
   $("json").onchange = async () => {
     const file = $("json").files[0];
@@ -289,9 +294,62 @@
     $("cancel").disabled = false;
     lock(false);
   };
+  function finish(message, problem = "") {
+    ++epoch;
+    worker?.terminate();
+    worker = undefined;
+    clearTimeout(deadline);
+    lock(false);
+    $("status").textContent = message;
+    error(problem);
+  }
+  $("stop").onclick = () => finish("Обработка остановлена.");
+  $("recognize").onclick = async () => {
+    const file = $("file").files[0];
+    if (busy || local || !supported || !file) return;
+    if (file.size > 32*1024*1024 || !Number.isFinite(audio.duration) || audio.duration > 300 || audio.duration <= 0) {
+      error("Нужна запись до 32 МБ и 5 минут с известной длительностью. Дождись загрузки аудио или выбери WAV.");
+      return;
+    }
+    const version = ++epoch;
+    const language = $("lang").value;
+    lock(true);
+    error();
+    $("status").textContent = "Подготовка аудио…";
+    deadline = setTimeout(()=>finish("Время ожидания истекло.", "Попробуй короткую запись."),600000);
+    try {
+      const buffer = await new OfflineAudioContext(1,1,16000).decodeAudioData(await file.arrayBuffer());
+      if (version !== epoch) return;
+      if (buffer.duration>300 || buffer.sampleRate!==16000) throw Error();
+      const samples = new Float32Array(buffer.length);
+      for (let k=0;k<buffer.numberOfChannels;k++) {
+        const channel=buffer.getChannelData(k);
+        for(let i=0;i<samples.length;i++) samples[i]+=channel[i]/buffer.numberOfChannels;
+      }
+      $("status").textContent = "Загружаю Whisper tiny…";
+      worker = new Worker("whisper-worker.js", {type:"module"});
+      worker.onerror = () => {
+        if (version===epoch) finish("Обработка прервана.", "Браузер не смог запустить фоновое распознавание. Можно импортировать JSON.");
+      };
+      worker.onmessage = ({data}) => {
+        if (version!==epoch) return;
+        if (data.status) { $("status").textContent = data.status; return; }
+        if (data.error) { finish("Ошибка распознавания.",data.error); return; }
+        try {
+          present(fromWhisper(data.result,buffer.duration,language));
+          finish("Whisper tiny · результат получен в браузере" + (result.segments.length ? "." : " · без временной разметки."));
+        } catch(e) { finish("Распознавание не дало результата.", e.message); }
+      };
+      worker.postMessage({samples,language},[samples.buffer]);
+    } catch {
+      if (version===epoch) finish("Обработка не началась.", "Проверь формат аудио и поддержку фоновой обработки. Можно импортировать JSON.");
+    }
+  };
+  $("offline").hidden = local;
+  if (!supported) $("requirements").textContent = "Нужны HTTPS, WebAssembly, Web Audio и Web Workers. Доступен импорт JSON.";
   $("options").hidden = $("history").hidden = !local;
   $("importer").hidden = local;
   $("mode").textContent = local ? "Распознавание на локальном сервере через Faster Whisper. Для разделения голосов нужна настроенная диаризация." :
-    "Демо без сервера. Прослушай пример или открой свой файл и готовый JSON. Файлы остаются в браузере. Для распознавания новой записи запусти проект локально.";
+    "Открой свой файл и распознай речь на устройстве или добавь готовый JSON. Аудио остаётся в браузере.";
   example();
 })();

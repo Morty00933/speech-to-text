@@ -8,6 +8,34 @@ const read = file => fs.readFileSync(path.join(studio,file),"utf8");
 const { clock, readTranscript, subtitles } = vm.runInNewContext(read("analysis.js") +
   ";({clock,readTranscript,subtitles})");
 
+test("Worker distinguishes a failed CDN load from a failed transcription",async()=>{
+  const source = read("whisper-worker.js").replace(/await import\(.+?\)/,"await runtime()");
+  const messages = [];
+  const self = {postMessage: m=>messages.push(m)};
+  const fail = async()=>{ throw Error("offline") };
+  for (const [runtime, message] of [
+    [fail,/загрузить Whisper/],
+    [async()=>({pipeline:async()=>fail,env:{backends:{onnx:{wasm:{}}}}}),/распознать речь/]
+  ]) {
+    vm.runInNewContext(source,{self,runtime});
+    await self.onmessage({data:{samples:new Float32Array(10),language:"ru"}});
+    assert.match(messages.at(-1).error,message);
+  }
+});
+
+test("Whisper output is compatible with JSON, subtitles and missing end times",()=>{
+  const convert = vm.runInNewContext(read("analysis.js")+";fromWhisper");
+  const data = convert({text:" Слышно хорошо",chunks:[
+    {text:"Слышно",timestamp:[0,null]}, {text:" хорошо",timestamp:[1.2,null]}
+  ]},3.5,"ru");
+  assert.equal(readTranscript(data).language,"ru");
+  assert.equal(data.segments[0].end,1.2);
+  assert.equal(data.segments[1].end,3.5);
+  assert.match(subtitles(data.segments),/00:00:03,500/);
+  assert.equal(convert({text:"hello",chunks:[{text:"hello",timestamp:[null,6]}]},3,"").segments.length,0);
+  assert.throws(()=>convert({text:" "},3,"en"));
+});
+
 test("Demo timestamps cover the supplied WAV", () => {
   const data = readTranscript(JSON.parse(read("example.json")));
   const wav = fs.readFileSync(path.join(studio,"meeting.wav"));

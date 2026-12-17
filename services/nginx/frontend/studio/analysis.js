@@ -31,6 +31,21 @@ function readTranscript(data) {
     language: data?.metadata?.language || "—", speed:duration ? Math.round(words.length * 60 / duration) : null};
 }
 
+function fromWhisper(input, duration, language) {
+  if (!input?.text?.trim()) throw Error("Речь не обнаружена. Проверь файл и язык.");
+  const chunks = input.chunks || [];
+  const segments = chunks.map((c,i) => {
+    const [start,end] = c.timestamp ?? [];
+    return {start, end: end ?? chunks[i+1]?.timestamp?.[0] ?? duration, text:c.text.trim()};
+  });
+  if (segments.some(s=>!Number.isFinite(s.start) || !Number.isFinite(s.end) || s.start < 0 ||
+      s.start >= s.end || s.start >= duration)) {
+    segments.length = 0;
+  }
+  for (const s of segments) s.end = Math.min(duration,s.end);
+  return {text: input.text.trim(), segments, metadata:{duration,language:language || "авто",model:"whisper-tiny"}};
+}
+
 function subtitles(segments) {
   return segments.map((s,i) => (i+1) + "\n" + clock(s.start,true) + " --> " + clock(s.end,true) + "\n" +
     (s.speaker ? s.speaker + ": " : "") + s.text.trim().replace(/\s+/g," ")).join("\n\n") + "\n";

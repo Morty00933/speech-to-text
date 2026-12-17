@@ -46,6 +46,9 @@ details p{margin-top:10px;max-width:83ch}
 input[type=file]{padding:6px;min-width:0;max-width:100%;font-size:14px}
 ::file-selector-button{border:0;border-radius:4px;color:#d4ede4;background:#294438;cursor:pointer;padding:6px;margin-right:8px}
 #options{align-items:flex-end}
+#offline{padding-top:12px}
+#offline .actions{align-items:flex-end}
+#requirements{margin-top:8px}
 #statusLine{margin-top:10px}
 #status,#name{overflow-wrap:anywhere}
 #rail{position:relative;margin:20px 0 8px;background:#282c30;height:32px}
