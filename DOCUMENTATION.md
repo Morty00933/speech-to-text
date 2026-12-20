@@ -870,7 +870,7 @@ class TranscriptionEngine:
 
     Faster-Whisper - это оптимизированная версия Whisper:
     - Использует CTranslate2 (C++ inference)
-    - В 2-4 раза быстрее оригинального Whisper
+    - В проекте нет парного замера с исходным Whisper на одинаковых записях
     - Поддержка float16 для экономии VRAM
     """
 
@@ -2516,7 +2516,7 @@ python-dotenv==1.0.0      # .env файлы
 | **FastAPI** | Асинхронный REST API framework с автодокументацией |
 | **Celery** | Распределенная очередь задач |
 | **SQLAlchemy** | ORM для работы с PostgreSQL |
-| **Faster-Whisper** | Оптимизированная версия OpenAI Whisper (2-4x быстрее) |
+| **Faster-Whisper** | Реализация Whisper на CTranslate2 |
 | **pyannote.audio** | Определение говорящих (speaker diarization) |
 | **librosa** | Загрузка и обработка аудио файлов |
 | **Streamlit** | Быстрое создание web интерфейсов |
